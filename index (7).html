@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Character Constructor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12161c;--panel:#1a2029;--raise:#222a35;--line:#2d3744;--ink:#e7e9ee;--mute:#93a0b0;--acc:#9adfd1;--down:#e08a7a;--track:#37424f;
+--head:"Roboto",system-ui,sans-serif;--body:"Open Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+h1,h2,h3,h4,.btn,.stp,.av .nm{font-family:var(--head)}
+h1,h2,h3,h4{margin:0;font-weight:500}
+h1{font-size:1.3rem}h2{font-size:1.5rem}h3{font-size:1.2rem}
+h4{font-size:1rem;color:var(--acc);margin:22px 0 6px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+header{display:flex;gap:16px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line)}
+.chars{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px}
+.av{flex:0 0 auto;display:flex;align-items:center;gap:8px;font:inherit;color:var(--mute);background:none;border:1px solid transparent;border-radius:999px;padding:3px 14px 3px 3px;cursor:pointer}
+.av:hover{border-color:var(--line)}
+.av.on{color:var(--ink);border-color:var(--acc);background:var(--panel)}
+.av .dot{width:30px;height:30px;border-radius:50%;background:var(--raise);border:1px solid var(--line);display:grid;place-items:center;font:500 .9rem var(--head)}
+.av.on .dot{border-color:var(--acc);color:var(--acc)}
+.av .nm{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actions{display:flex;gap:8px;flex-shrink:0}
+
+.btn{font-size:.95rem;font-weight:500;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:4px;padding:7px 14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:.88rem}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#0f1a18}
+.btn.on{border-color:var(--acc);background:#1f3231;color:var(--acc)}
+
+#steps{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+.stp{flex:0 0 auto;font-size:.95rem;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px 10px 6px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.stp b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-size:.8rem;font-weight:500}
+.stp:hover{color:var(--ink)}
+.stp.cur{color:var(--ink);border-color:var(--acc)}
+.stp.cur b{background:var(--acc);border-color:var(--acc);color:#0f1a18}
+
+.wrap{max-width:1040px;margin:0 auto;padding:20px 20px 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:16px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.lead{color:var(--mute);margin:4px 0 0;max-width:68ch}
+.pagehead{margin:8px 0 18px}
+
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px;width:100%}
+.row{display:flex;gap:8px;align-items:center}
+
+/* identity */
+.idc.stick{position:sticky;top:0;z-index:5;padding:10px 16px;box-shadow:0 8px 12px -8px #000a}
+.portrait{flex:0 0 auto;width:72px;height:72px;border:1px dashed var(--line);border-radius:4px;background:var(--bg)}
+.compact .portrait{width:44px;height:44px}
+.idrow{display:flex;gap:18px;align-items:flex-start}
+.grow{flex:1;min-width:0}
+.idform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.f label{display:block;color:var(--mute);font-size:.85rem;margin-bottom:4px}
+.f .btn{flex:0 0 auto}
+.idbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.sum{display:flex;gap:14px;align-items:center}
+.sumtxt{flex:1;min-width:0;display:flex;flex-wrap:wrap;column-gap:18px;align-items:baseline}
+.sumtxt b{font:500 1.1rem var(--head)}
+.sumtxt span{color:var(--mute);font-size:.92rem}
+.empty{color:var(--mute)}
+
+/* sliders */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 32px}
+.sl{padding:8px 0 6px}
+.slh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
+.slh output{font:500 .9rem var(--head);color:var(--acc);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.vv{display:flex;align-items:center;gap:6px}
+.rs{background:none;border:1px solid var(--line);border-radius:4px;color:var(--mute);font-size:.85rem;line-height:1;padding:2px 6px;cursor:pointer}
+.rs:hover{color:var(--ink);border-color:var(--acc)}
+.sw{position:relative;height:22px}
+.rng{-webkit-appearance:none;appearance:none;position:relative;z-index:1;display:block;width:100%;height:22px;margin:0;padding:0;border:0;background:none;cursor:pointer;--p:calc(8px + (100% - 16px)*var(--v,.5))}
+.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
+.rng::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--acc);border:0}
+.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:0}
+.rng:disabled{cursor:not-allowed;opacity:.5}
+.band{position:absolute;top:50%;height:12px;transform:translateY(-50%);left:calc(8px + (100% - 16px)*var(--lo));width:calc((100% - 16px)*(var(--hi) - var(--lo)));background:#9adfd130;border-radius:6px;pointer-events:none}
+.ends{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:.8rem;line-height:1.3}
+.ends span:last-child{text-align:right}
+
+/* rating */
+.rate{display:grid;grid-template-columns:auto 1fr auto 2.4em;gap:10px;align-items:center;color:var(--mute);font-size:.88rem;margin-bottom:4px}
+.rate b{font:500 1rem var(--head);color:var(--acc);text-align:right}
+.mt{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.mt i{display:block;height:100%;background:var(--acc)}
+.rlabel{color:var(--mute);font-size:.85rem;margin-bottom:6px}
+
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.note{color:var(--mute);font-size:.9rem;margin:6px 0 0}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--acc);padding:9px 16px;border-radius:4px;z-index:50}
+
+@media (max-width:760px){
+ header{flex-wrap:wrap;gap:8px;padding:8px 12px}
+ .chars{order:3;flex:1 0 100%}
+ h1{flex:1}
+ .wrap{padding:14px 12px 50px}
+ .panel{padding:14px}
+ .idform{grid-template-columns:1fr}
+ .idrow{flex-direction:column}
+ .grid{grid-template-columns:1fr}
+ .sumtxt{flex-direction:column}
+ .rate{grid-template-columns:auto 1fr auto 2.4em;font-size:.8rem}
+ input,select{font-size:16px}
+ #steps{padding:0 8px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Character Constructor</h1>
+ <div class="chars" id="chars"></div>
+ <div class="actions">
+  <button class="btn" onclick="newChar()">New character</button>
+  <button class="btn" onclick="exportChar()">Export</button>
+  <button class="btn" onclick="$('#imp').click()">Import</button>
+  <button class="btn" onclick="delChar()">Delete</button>
+  <input id="imp" type="file" accept="application/json,.json" hidden onchange="importChar(this)">
+ </div>
+</header>
+<nav id="steps" aria-label="Steps"></nav>
+<main id="main"></main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ---------- Utilities ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const choose=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const avg=(...a)=>a.reduce((x,y)=>x+y,0)/a.length;
+const M=(...p)=>{let s=0,w=0;p.forEach(([x,y])=>{s+=x*y;w+=y});return s/w};
+const KEY='character-constructor.v2';
+
+/* ---------- Data: backstory ---------- */
+/* item: [key, name, left, right, optimumInMiddle?] */
+const STAGES=[
+{id:'c',t:'Childhood',n:'childhood',groups:[
+ ['Family and Parents',[
+  ['c_par','Relationship with Parents','Poor','Good'],
+  ['c_att','Parental Attention','Neglect','Excessive Attention',1],
+  ['c_prel','Relationship Between Parents','Conflictual','Harmonious'],
+  ['c_acc','Parental Acceptance','Rejection','Full Acceptance'],
+  ['c_free','Freedom of Personal Decisions','Restricted','High'],
+  ['c_disc','Parenting Discipline','Permissive','Strict',1]]],
+ ['Living Conditions and Financial Background',[
+  ['c_wealth','Family Wealth','Poor','Wealthy'],
+  ['c_stab','Home Environment Stability','Unstable','Stable'],
+  ['c_sec','Sense of Security','Unsafe','Safe']]],
+ ['Social Environment',[['c_peer','Peer Relationships','Poor','Good']]],
+ ['Development and Opportunities',[['c_opp','Development Opportunities','Limited','Extensive']]]]},
+{id:'a',t:'Adolescence',n:'adolescence',groups:[
+ ['Family and Parents',[
+  ['a_par','Relationship with Parents','Poor','Good'],
+  ['a_wealth','Family Wealth','Poor','Wealthy'],
+  ['a_ind','Independence from Parents','Dependent','Independent']]],
+ ['Social Life and Relationships',[
+  ['a_peer','Peer Relationships','Poor','Good'],
+  ['a_acc','Social Acceptance','Rejected','Accepted'],
+  ['a_stat','Social Status','Low','High'],
+  ['a_rom','First Romantic Relationship','Negative Experience','Positive Experience']]],
+ ['Education and Development',[
+  ['a_acad','Academic Performance','Poor','Good'],
+  ['a_edu','Attitude Toward Education','Negative','Positive'],
+  ['a_self','Self-Realization Opportunities','Limited','Extensive']]],
+ ['Personal Development',[
+  ['a_fut','Freedom to Choose the Future','Restricted','High'],
+  ['a_conf','Self-Confidence','Low','High']]]]},
+{id:'y',t:'Young Adulthood',n:'young adulthood',groups:[
+ ['Employment and Financial Situation',[
+  ['y_inc','First Job: Income Level','Low','High'],
+  ['y_sat','First Job: Job Satisfaction','Disliked','Enjoyed'],
+  ['y_find','Financial Independence','Fully Dependent','Fully Independent'],
+  ['y_wealth','Personal Wealth','Poor','Wealthy']]],
+ ['Family and Close Relationships',[
+  ['y_par','Relationship with Parents','Poor','Good'],
+  ['y_fri','Friendships','Poor','Good'],
+  ['y_rom','Romantic Relationship','Poor','Good']]],
+ ['Career and Self-Realization',[
+  ['y_car','Career Development Opportunities','Limited','Extensive'],
+  ['y_self','Self-Realization','Low','High']]],
+ ['Personal Life and Well-Being',[
+  ['y_soc','Social Life','Unsatisfactory','Fulfilling'],
+  ['y_stab','Life Stability','Unstable','Stable'],
+  ['y_ssat','Self-Satisfaction','Low','High']]]]},
+{id:'d',t:'Adulthood',n:'adulthood',groups:[
+ ['Employment and Financial Situation',[
+  ['d_inc','Job: Income Level','Low','High'],
+  ['d_sat','Job: Job Satisfaction','Disliked','Enjoyed'],
+  ['d_wealth','Personal Wealth','Poor','Wealthy'],
+  ['d_find','Financial Independence','Fully Dependent','Fully Independent']]],
+ ['Family and Close Relationships',[
+  ['d_fam','Family Life','Unhappy','Fulfilling'],
+  ['d_par','Relationship with Parents','Poor','Good'],
+  ['d_fri','Friendships','Poor','Good'],
+  ['d_kid','Relationship with Children','Poor','Good']]],
+ ['Career and Self-Realization',[
+  ['d_car','Career Development Opportunities','Limited','Extensive'],
+  ['d_self','Self-Realization','Low','High']]],
+ ['Personal Life and Well-Being',[
+  ['d_life','Life Satisfaction','Low','High'],
+  ['d_ssat','Self-Satisfaction','Low','High'],
+  ['d_soc','Social Life','Unsatisfactory','Fulfilling'],
+  ['d_stab','Life Stability','Unstable','Stable']]]]}
+];
+const ALLK=STAGES.flatMap(s=>s.groups.flatMap(g=>g[1].map(i=>i[0])));
+
+/* ---------- Data: attributes derived from the backstory ---------- */
+/* Each formula returns 0..1 where 1 = the RIGHT pole of the slider.
+   w = how far (in points) a value may drift from the formula in "range" mode. */
+const at=(k,l,lt,rt,f,w,sub)=>({k,l,lt,rt,f,w,sub});
+const ATTR_GROUPS=[
+{t:'Personality and Temperament',d:'Fundamental personality traits, emotional temperament and general behavioural tendencies.',items:[
+ at('opp','Opportunism','High','Low',f=>1-f.opport),
+ at('cau','Caution','Cautious','Risk-Taking',f=>M([f.free,.3],[1-f.smother,.2],[f.conf,.25],[1-f.strict,.15],[f.c_sec,.1])),
+ at('agr','Aggression','High','Low',f=>1-f.agg),
+ at('exp','Emotional Expressiveness','Emotionally Reserved','Emotionally Expressive',f=>M([f.love,.35],[1-f.strict,.2],[f.conf,.25],[f.peers,.2])),
+ at('ext','Introversion / Extraversion','Introverted','Extroverted',f=>M([f.peers,.35],[f.conf,.25],[f.social,.2],[f.a_stat,.1],[f.love,.1])),
+ at('est','Emotional Stability','Anxious','Emotionally Stable',f=>M([f.sec,.25],[f.love,.25],[f.c_sec,.15],[f.stab,.2],[f.conf,.15])),
+ at('sen','Sensitivity','Resilient','Sensitive and Vulnerable',f=>M([1-f.c_acc,.25],[f.neglect,.15],[f.smother,.15],[1-f.c_sec,.2],[1-f.love,.15],[1-f.a_rom,.1])),
+ at('act','Activity Level','Passive','Active',f=>M([f.conf,.3],[f.opps,.25],[f.free,.15],[f.peers,.15],[f.fulf,.15])),
+ at('scf','Self-Confidence','Insecure','Self-Confident',f=>M([f.a_conf,.35],[f.c_acc,.2],[f.a_acc,.15],[f.y_ssat,.15],[f.succ,.15])),
+ at('ind','Independence','Dependent on Others','Independent',f=>M([f.indep,.5],[f.free,.3],[1-f.smother,.2])),
+ at('cur','Curiosity','Indifferent','Curious',f=>M([f.c_opp,.3],[f.edu,.3],[f.free,.2],[1-f.strict,.1],[1-f.smother,.1])),
+ at('ada','Adaptability','Inflexible','Adaptable',f=>M([1-f.strict,.25],[f.free,.2],[f.hard,.15],[f.conf,.2],[1-f.smother,.1],[f.indep,.1]))]},
+{t:'Thinking and Intellectual Abilities',d:'Intellectual potential, thinking patterns, information processing and the ability to learn.',items:[
+ at('iq','Intellectual Abilities','Low','High',f=>M([f.a_acad,.35],[f.c_opp,.25],[f.a_edu,.15],[f.sec,.15],[f.love,.1]),25),
+ at('crt','Critical Thinking','Conformist','Critical Thinker',f=>M([f.free,.3],[1-f.strict,.25],[f.edu,.25],[1-f.smother,.1],[f.indep,.1])),
+ at('dec','Decision-Making Approach','Emotion-Driven','Logic-Driven',f=>M([f.edu,.3],[f.strict,.2],[f.c_stab,.15],[f.a_acad,.2],[f.y_stab,.15])),
+ at('lng','Long-Term Thinking','Absent','Well-Developed',f=>M([f.edu,.25],[f.c_stab,.2],[f.strict,.15],[f.a_fut,.15],[f.y_car,.15],[f.sec,.1])),
+ at('lov','Love of Learning','Dislikes Learning','Enjoys Acquiring Knowledge',f=>M([f.a_edu,.4],[f.c_opp,.2],[f.a_acad,.2],[f.free,.1],[1-f.strict,.1])),
+ at('mem','Memory','Poor','Excellent',f=>M([f.edu,.3],[f.a_acad,.3],[f.c_opp,.2],[f.sec,.2]),25),
+ at('dtl','Attention to Detail','Inattentive','Attentive',f=>M([f.strict,.3],[f.a_acad,.25],[f.a_edu,.25],[1-f.neglect,.2])),
+ at('cre','Creativity','Low','High',f=>M([f.free,.3],[f.c_opp,.25],[1-f.strict,.2],[f.a_self,.15],[1-f.smother,.1])),
+ at('spd','Learning Speed','Slow','Fast',f=>M([f.a_acad,.35],[f.c_opp,.25],[f.a_edu,.2],[f.sec,.2]),25)]},
+{t:'Willpower, Self-Control and Organization',d:'The ability to regulate behaviour, follow plans, overcome difficulties and achieve goals.',items:[
+ at('dis','Discipline','Undisciplined','Disciplined',f=>M([f.strict,.35],[f.c_stab,.15],[f.a_edu,.15],[1-f.neglect,.15],[f.y_stab,.2])),
+ at('dtm','Determination','Aimless','Determined',f=>M([f.a_fut,.2],[f.a_conf,.25],[f.c_opp,.15],[f.a_self,.2],[f.y_car,.2])),
+ at('per','Persistence','Easily Gives Up','Persistent',f=>M([f.strict,.2],[f.hard,.2],[f.a_conf,.2],[f.a_edu,.2],[f.y_car,.2])),
+ at('pat','Patience','Impatient','Patient',f=>M([f.love,.3],[f.c_stab,.25],[1-f.conflict,.25],[f.strict,.1],[1-f.hard,.1])),
+ at('stu','Stubbornness','Accommodating','Stubborn',f=>M([f.free,.2],[f.conf,.25],[1-f.peers,.15],[f.strict,.2],[f.indep,.2])),
+ at('prf','Perfectionism','Non-Perfectionist','Perfectionist',f=>M([f.strict,.35],[f.smother,.2],[f.a_acad,.2],[1-f.c_acc,.25])),
+ at('con','Consistency','Chaotic','Consistent',f=>M([f.c_stab,.3],[f.strict,.25],[f.y_stab,.2],[f.d_stab,.15],[1-f.neglect,.1])),
+ at('nea','Neatness','Messy','Neat',f=>M([f.strict,.3],[f.c_stab,.2],[f.sec,.15],[1-f.neglect,.2],[f.y_stab,.15]))]},
+{t:'Social Qualities and Interpersonal Behavior',d:'Attitude toward other people, social behaviour and the ability to establish and maintain relationships.',items:[
+ at('tru','Trust in Others','Distrustful','Trusting',f=>M([f.love,.3],[f.c_sec,.2],[f.c_acc,.15],[f.peers,.15],[1-f.hard,.1],[f.a_rom,.1])),
+ at('emp','Empathy','Lacking Empathy','Highly Empathetic',f=>M([f.love,.3],[f.c_acc,.15],[1-f.neglect,.1],[f.hard,.15],[f.peers,.2],[f.d_fam,.1])),
+ at('alt','Altruism','Selfish','Altruistic',f=>M([f.love,.3],[f.peers,.2],[f.sec,.15],[1-f.agg,.2],[f.d_fam,.15])),
+ at('gen','Generosity','Greedy','Generous',f=>M([f.sec,.25],[f.love,.2],[f.d_wealth,.2],[1-f.opport,.2],[f.d_fam,.15])),
+ at('pol','Politeness and Tact','Rude and Tactless','Polite and Tactful',f=>M([f.strict,.3],[f.love,.2],[f.edu,.2],[1-f.agg,.2],[f.a_stat,.1])),
+ at('coo','Cooperativeness','Prefers Acting Alone','Cooperative',f=>M([f.peers,.3],[f.love,.25],[1-f.agg,.2],[f.social,.15],[1-f.opport,.1])),
+ at('cmp','Competitiveness','Prefers Cooperation','Highly Competitive',f=>M([f.strict,.15],[f.hard,.2],[f.a_stat,.2],[1-f.c_acc,.15],[f.succ,.15],[f.conf,.15])),
+ at('bel','Need for Belonging','Little Need for Group Belonging','Strong Need for Group Belonging',f=>M([1-f.peers,.35],[1-f.c_acc,.25],[1-f.love,.2],[1-f.a_stat,.1],[f.y_fri,.1])),
+ at('apr','Need for Approval','Little Need for Approval','Strong Need for Others’ Approval',f=>M([1-f.c_acc,.35],[f.strict,.2],[f.smother,.15],[1-f.conf,.3])),
+ at('rec','Need for Recognition','Little Desire for Recognition','Strong Desire for Recognition',f=>M([f.neglect,.2],[1-f.c_acc,.3],[1-f.a_stat,.2],[1-f.conf,.1],[f.hard,.2])),
+ at('cfl','Conflict Proneness','Avoids Conflict','Conflict-Prone',f=>M([f.agg,.35],[f.conflict,.2],[1-f.conf,.1],[f.hard,.15],[1-f.peers,.2])),
+ at('cha','Charisma','Low','High',f=>M([f.conf,.3],[f.peers,.25],[f.a_stat,.2],[f.love,.1],[f.social,.15]))]},
+{t:'Moral Qualities and Values',d:'Moral principles, attitude toward justice and willingness to uphold personal values.',items:[
+ at('prn','Principled Behavior','Opportunistic','Principled',f=>M([1-f.opport,.4],[f.love,.2],[f.strict,.2],[f.sec,.2])),
+ at('hon','Honesty','Dishonest','Honest',f=>M([f.love,.3],[f.strict,.2],[1-f.opport,.3],[f.c_sec,.2])),
+ at('jus','Sense of Justice','Weak','Strong',f=>M([f.love,.2],[f.edu,.2],[1-f.opport,.2],[f.strict,.2],[f.hard,.1],[f.a_edu,.1])),
+ at('man','Manipulativeness','Straightforward','Manipulative',f=>M([f.opport,.35],[f.conflict,.2],[1-f.love,.25],[f.neglect,.1],[f.smother,.1]))]},
+{t:'Ambitions and Social Aspirations',d:'Ambition, attitude toward authority, success, competition and social position.',items:[
+ at('amb','Ambition','Unambitious','Ambitious',f=>M([f.hard,.2],[f.succ,.2],[f.a_fut,.15],[f.conf,.2],[f.strict,.15],[f.opps,.1])),
+ at('led','Leadership Aspiration','Prefers Following','Aspires to Lead',f=>M([f.conf,.3],[f.a_stat,.25],[f.indep,.2],[f.peers,.1],[f.succ,.15]))]},
+{t:'Negative Emotional and Behavioral Tendencies',d:'Susceptibility to negative emotions and destructive behavioural patterns.',items:[
+ at('ven','Vengefulness and Grudge-Holding','Forgiving','Vengeful and Grudge-Holding',f=>M([1-f.love,.25],[f.conflict,.15],[f.agg,.25],[1-f.c_acc,.15],[1-f.peers,.2])),
+ at('jel','Jealousy','Not Jealous','Jealous',f=>M([1-f.c_acc,.25],[f.neglect,.15],[1-f.a_rom,.2],[1-f.conf,.25],[1-f.love,.15])),
+ at('env','Envy','Not Envious','Envious',f=>M([f.hard,.25],[1-f.conf,.2],[1-f.succ,.2],[1-f.a_stat,.15],[1-f.c_acc,.2]))]},
+{t:'Appearance and Physical Attributes',d:'Physical appearance, physical capabilities and overall health. These are largely innate, so the allowed range is wider.',items:[
+ at('att','Physical Attractiveness','Unattractive','Attractive',f=>M([f.a_stat,.2],[f.sec,.2],[f.conf,.2],[f.a_rom,.2],[f.love,.2]),25,'Appearance'),
+ at('str','Physical Strength','Weak','Strong',f=>M([f.sec,.4],[1-f.neglect,.2],[f.c_opp,.2],[f.c_sec,.2]),25,'Physical Abilities'),
+ at('end','Endurance','Low','High',f=>M([f.hard,.3],[f.sec,.3],[f.strict,.2],[f.c_opp,.2]),25,'Physical Abilities'),
+ at('agi','Agility','Clumsy','Agile',f=>M([f.sec,.3],[f.c_opp,.3],[f.peers,.2],[1-f.smother,.2]),25,'Physical Abilities'),
+ at('crd','Coordination','Poor','Good',f=>M([f.c_opp,.3],[f.peers,.25],[f.sec,.25],[1-f.smother,.2]),25,'Physical Abilities')]}
+];
+const ATTRS=ATTR_GROUPS.flatMap(g=>g.items);
+
+const MODES=[
+ ['range','Within range','Sliders move only inside the band the backstory allows.'],
+ ['free','Free','Sliders move across the whole scale.'],
+ ['locked','Locked','Values are fixed and cannot be changed.']];
+
+/* ---------- Random helpers ---------- */
+const NAMES={male:['Aldric','Bram','Cedric','Dorian','Elias','Fenn','Gareth','Hugo','Ivan','Joren','Kael','Lucan','Marek','Nikolai','Orin','Pavel','Rowan','Soren','Tobias','Viktor'],
+ female:['Alina','Brenna','Cora','Dara','Elena','Freya','Gwen','Helena','Isolde','Junia','Kira','Lena','Mira','Nadia','Olwen','Petra','Rhea','Selene','Talia','Vera']};
+const SURN=['Ashford','Blackwood','Corvin','Dunmore','Everhart','Falk','Greywater','Hollis','Ironside','Kovalev','Lindqvist','Marlowe','Northcott','Orlov','Pryce','Quill','Rask','Stormfield','Thorne','Varga'];
+const RACES=['Human','Elf','Dwarf','Halfling','Gnome','Orc','Half-elf','Half-orc','Tiefling','Dragonborn'];
+const rndName=g=>choose(NAMES[g])+' '+choose(SURN);
+const rndRace=()=>Math.random()<.4?'Human':choose(RACES);
+
+/* ---------- Dependency engine ---------- */
+function rng(seed,k){let h=(2166136261^seed)|0;for(const x of k)h=Math.imul(h^x.charCodeAt(0),16777619);
+ h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function factors(c){
+ const f={};ALLK.forEach(k=>f[k]=(c.back[k]??50)/100);
+ f.love=avg(f.c_par,f.c_prel,f.c_acc,f.a_par);
+ f.neglect=Math.max(0,.5-f.c_att)*2;f.smother=Math.max(0,f.c_att-.5)*2;
+ f.strict=f.c_disc;f.free=avg(f.c_free,f.a_fut,f.a_ind);
+ f.sec=avg(f.c_wealth,f.c_stab,f.c_sec);f.hard=1-f.sec;
+ f.peers=avg(f.c_peer,f.a_peer,f.a_acc);
+ f.opps=avg(f.c_opp,f.a_self,f.a_acad);
+ f.edu=avg(f.a_acad,f.a_edu,f.c_opp);
+ f.conf=avg(f.a_conf,f.c_acc,f.a_acc,f.y_ssat);
+ f.succ=avg(f.y_inc,f.y_car,f.d_inc,f.d_car,f.d_wealth);
+ f.fulf=avg(f.y_self,f.d_self,f.d_life,f.d_ssat);
+ f.indep=avg(f.a_ind,f.y_find,f.d_find);
+ f.stab=avg(f.y_stab,f.d_stab,f.c_stab);
+ f.social=avg(f.y_soc,f.d_soc,f.y_fri,f.d_fri);
+ f.conflict=1-f.c_prel;
+ f.agg=M([f.conflict,.25],[1-f.c_par,.2],[f.strict,.15],[f.hard,.2],[f.neglect,.1],[1-f.peers,.1]);
+ f.opport=M([f.hard,.4],[1-f.love,.3],[f.neglect,.2],[1-f.d_stab,.1]);
+ return f}
+function calc(c){
+ const F=factors(c),R={};
+ ATTRS.forEach(a=>{
+  const w=a.w||15,t=clamp(a.f(F),0,1)*100;
+  const lo=Math.round(clamp(t-w,0,100)),hi=Math.round(clamp(t+w,0,100));
+  const n=(rng(c.seed,a.k)*2-1)*w*.6;
+  R[a.k]={t,lo,hi,base:clamp(Math.round(t+n),lo,hi)}});
+ return R}
+function genAttrs(c,force){
+ const R=calc(c);
+ ATTRS.forEach(a=>{const r=R[a.k];
+  if(force||!c.manual[a.k]||c.attrs[a.k]==null){c.attrs[a.k]=r.base;delete c.manual[a.k]}
+  else if(c.mode==='range')c.attrs[a.k]=clamp(c.attrs[a.k],r.lo,r.hi)})}
+function ratingOf(c,s){
+ let sum=0,n=0;
+ s.groups.forEach(g=>g[1].forEach(it=>{const v=(c.back[it[0]]??50)/100;sum+=it[4]?Math.max(0,1-Math.abs(v-.5)*1.6):v;n++}));
+ return Math.round(sum/n*100)}
+
+/* ---------- State ---------- */
+let lib={chars:[],active:null},ch=null,editId=false;
+function blank(){
+ const back={};ALLK.forEach(k=>back[k]=50);
+ return {version:2,id:uid(),name:'',age:25,race:'Human',gender:'male',back,attrs:{},manual:{},seed:Math.floor(Math.random()*4294967296),mode:'range',step:1}}
+function normalise(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('bad');
+ const c=blank();
+ if(typeof o.id==='string'&&/^\w{3,20}$/.test(o.id))c.id=o.id;
+ c.name=String(o.name??'').slice(0,60);
+ const age=Math.round(+o.age);c.age=Number.isFinite(age)?clamp(age,0,9999):25;
+ c.race=String(o.race||'Human').slice(0,40);
+ c.gender=o.gender==='female'?'female':'male';
+ if(o.back&&typeof o.back==='object')ALLK.forEach(k=>{const v=+o.back[k];if(o.back[k]!=null&&Number.isFinite(v))c.back[k]=clamp(Math.round(v),0,100)});
+ const sd=+o.seed;if(Number.isFinite(sd))c.seed=Math.floor(Math.abs(sd))%4294967296;
+ c.mode=['range','free','locked'].includes(o.mode)?o.mode:'range';
+ c.step=[1,2,3].includes(o.step)?o.step:1;
+ if(o.manual&&o.attrs&&typeof o.attrs==='object')ATTRS.forEach(a=>{const v=+o.attrs[a.k];
+  if(o.manual[a.k]&&o.attrs[a.k]!=null&&Number.isFinite(v)){c.manual[a.k]=true;c.attrs[a.k]=clamp(Math.round(v),0,100)}});
+ genAttrs(c);return c}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,active:lib.active,chars:lib.chars}))}catch(e){}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- Characters (header) ---------- */
+function renderHeader(){
+ $('#chars').innerHTML=lib.chars.map(c=>`<button class="av ${c.id===lib.active?'on':''}" onclick="openChar('${c.id}')" title="${esc(c.name||'Unnamed')}" ${c.id===lib.active?'aria-current="true"':''}>
+  <span class="dot">${esc((c.name.trim()[0]||'?').toUpperCase())}</span><span class="nm">${esc(c.name.trim()||'Unnamed')}</span></button>`).join('')}
+function openChar(id){const c=lib.chars.find(x=>x.id===id);if(!c)return;ch=c;lib.active=id;editId=false;save();render();scrollTo(0,0)}
+function newChar(){const c=blank();genAttrs(c);lib.chars.push(c);openChar(c.id)}
+function delChar(){
+ if(!confirm(`Delete “${ch.name.trim()||'Unnamed'}”? This cannot be undone.`))return;
+ lib.chars=lib.chars.filter(c=>c.id!==ch.id);
+ if(!lib.chars.length){const c=blank();genAttrs(c);lib.chars.push(c)}
+ openChar(lib.chars[lib.chars.length-1].id)}
+function exportChar(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(ch,null,2)],{type:'application/json'}));
+ a.download=(ch.name.trim()||'character').replace(/[^\w-]+/g,'_')+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function importChar(inp){
+ const f=inp.files[0];inp.value='';if(!f)return;
+ try{const c=normalise(JSON.parse(await f.text()));
+  if(lib.chars.some(x=>x.id===c.id))c.id=uid();
+  lib.chars.push(c);openChar(c.id);toast('Character imported.')}
+ catch(e){toast('That file isn’t a valid character JSON.')}}
+
+/* ---------- Steps ---------- */
+function renderSteps(){
+ $('#steps').innerHTML=['Identity','Backstory','Attributes'].map((t,i)=>`<button class="stp ${ch.step===i+1?'cur':''}" onclick="go(${i+1})" ${ch.step===i+1?'aria-current="step"':''}><b>${i+1}</b>${t}</button>`).join('')}
+function go(n){ch.step=n;editId=false;save();render();scrollTo(0,0)}
+function render(){renderHeader();renderSteps();renderMain()}
+
+/* identity box: form on step 1 (or while editing), summary otherwise */
+function field(label,id,input,rnd){return `<div class="f"><label for="${id}">${label}</label><div class="row">${input}${rnd?`<button class="btn sm" onclick="rnd('${rnd}')" aria-label="Random ${label.toLowerCase()}">Random</button>`:''}</div></div>`}
+function idForm(){
+ return `<div class="idform">`+
+  field('Name','f-name',`<input id="f-name" maxlength="60" autocomplete="off" value="${esc(ch.name)}" oninput="ch.name=this.value;save();renderHeader()">`,'name')+
+  field('Age','f-age',`<input id="f-age" type="number" min="0" max="9999" value="${ch.age}" oninput="ch.age=clamp(Math.round(+this.value)||0,0,9999);save()">`,'age')+
+  field('Race','f-race',`<input id="f-race" list="races" maxlength="40" value="${esc(ch.race)}" oninput="ch.race=this.value;save()"><datalist id="races">${RACES.map(r=>`<option value="${r}">`).join('')}</datalist>`,'race')+
+  field('Gender','f-gender',`<select id="f-gender" onchange="ch.gender=this.value;save()"><option value="male" ${ch.gender==='male'?'selected':''}>Male</option><option value="female" ${ch.gender==='female'?'selected':''}>Female</option></select>`,'gender')+
+ `</div>`}
+function idInner(){
+ if(ch.step===1||editId)
+  return `<div class="idrow"><div class="portrait" aria-hidden="true"></div><div class="grow">${idForm()}
+   <div class="idbtns"><button class="btn" onclick="rnd('all')">Random all</button>${editId?'<button class="btn pri" onclick="editId=false;refreshId()">Done</button>':''}</div></div></div>`;
+ const nm=ch.name.trim();
+ return `<div class="sum"><div class="portrait" aria-hidden="true"></div><div class="sumtxt">
+  ${nm?`<b>${esc(nm)}</b>`:'<b class="empty">Unnamed</b>'}<span>Age ${ch.age}</span><span>${esc(ch.race)}</span><span>${ch.gender==='female'?'Female':'Male'}</span></div>
+  <button class="btn sm" onclick="editId=true;refreshId()">Change</button></div>`}
+function refreshId(){const b=$('#idbox');b.className='panel idc'+(ch.step>1&&!editId?' compact stick':'');b.innerHTML=idInner();renderHeader()}
+function rnd(w){
+ if(w==='all'||w==='gender')ch.gender=choose(['male','female']);
+ if(w==='all'||w==='name')ch.name=rndName(ch.gender);
+ if(w==='all'||w==='age')ch.age=ri(16,70);
+ if(w==='all'||w==='race')ch.race=rndRace();
+ save();refreshId()}
+
+function renderMain(){
+ const s=ch.step;
+ const idbox=`<section class="panel idc ${s>1&&!editId?'compact stick':''}" id="idbox">${idInner()}</section>`;
+ $('#main').innerHTML=`<div class="wrap">${s===1?page1(idbox):idbox+(s===2?page2():page3())}</div>`}
+
+/* ---------- Step 1 ---------- */
+function page1(idbox){
+ return `<div class="pagehead"><h2>Who is your character?</h2><p class="lead">Start with the basics. Every field can be changed later.</p></div>${idbox}
+ <div class="foot"><span></span><button class="btn pri" onclick="go(2)">Next: Backstory</button></div>`}
+
+/* ---------- Step 2: backstory ---------- */
+function slB(it){
+ const v=ch.back[it[0]]??50;
+ return `<div class="sl"><div class="slh"><span>${esc(it[1])}</span><output id="o-${it[0]}">${v}</output></div>
+  <div class="sw"><input class="rng" type="range" min="0" max="100" value="${v}" style="--v:${v/100}" aria-label="${esc(it[1])}" oninput="setBack('${it[0]}',this)"></div>
+  <div class="ends"><span>${esc(it[2])}</span><span>${esc(it[3])}</span></div></div>`}
+function page2(){
+ return `<div class="pagehead ph"><div><h2>Backstory</h2><p class="lead">Describe four stages of life. Each stage gets an overall rating, calculated from its sliders. The backstory shapes the attributes in the next step.</p></div>
+  <button class="btn" onclick="randStage()">Random all</button></div>`+
+ STAGES.map((s,i)=>{const r=ratingOf(ch,s);return `<section class="panel">
+  <div class="ph"><h3>${i+1}. ${s.t}</h3><button class="btn sm" onclick="randStage('${s.id}')">Random</button></div>
+  <div class="rlabel">Overall rating</div>
+  <div class="rate"><span>Unfavorable</span><div class="mt"><i id="rb-${s.id}" style="width:${r}%"></i></div><span>Favorable ${s.n}</span><b id="rv-${s.id}">${r}</b></div>
+  ${s.groups.map((g,j)=>`<h4>${i+1}.${j+1} ${esc(g[0])}</h4><div class="grid">${g[1].map(slB).join('')}</div>`).join('')}
+ </section>`}).join('')+
+ `<div class="foot"><button class="btn" onclick="go(1)">Back</button><button class="btn pri" onclick="go(3)">Next: Attributes</button></div>`}
+function updRating(){STAGES.forEach(s=>{const r=ratingOf(ch,s);$('#rb-'+s.id).style.width=r+'%';$('#rv-'+s.id).textContent=r})}
+function setBack(k,el){
+ const v=+el.value;ch.back[k]=v;el.style.setProperty('--v',v/100);$('#o-'+k).textContent=v;
+ genAttrs(ch);updRating();save()}
+function randStage(id){
+ STAGES.filter(s=>!id||s.id===id).forEach(s=>{
+  const mood=ri(15,85);
+  s.groups.forEach(g=>g[1].forEach(it=>{ch.back[it[0]]=it[4]?ri(25,75):clamp(mood+ri(-25,25),0,100)}))});
+ genAttrs(ch);save();renderMain()}
+
+/* ---------- Step 3: attributes ---------- */
+function atRow(a,R){
+ const v=ch.attrs[a.k],m=!!ch.manual[a.k],lk=ch.mode==='locked',r=R[a.k];
+ return `<div class="sl"><div class="slh"><span>${esc(a.l)}</span><span class="vv">
+  <button class="rs" id="rs-${a.k}" ${m&&!lk?'':'hidden'} onclick="resetAttr('${a.k}')" title="Reset to the generated value" aria-label="Reset ${esc(a.l)}">Reset</button>
+  <output id="ao-${a.k}">${v}</output></span></div>
+  <div class="sw">${ch.mode==='range'?`<i class="band" style="--lo:${r.lo/100};--hi:${r.hi/100}"></i>`:''}
+  <input class="rng" type="range" min="0" max="100" value="${v}" style="--v:${v/100}" ${lk?'disabled':''} aria-label="${esc(a.l)}" oninput="setAttr('${a.k}',this)"></div>
+  <div class="ends"><span>${esc(a.lt)}</span><span>${esc(a.rt)}</span></div></div>`}
+function page3(){
+ const R=calc(ch),lk=ch.mode==='locked';
+ return `<div class="pagehead"><h2>Attributes</h2><p class="lead">These values are generated from the backstory. If you change the backstory, every value you haven’t edited by hand updates automatically.</p>
+  <div class="modes" role="group" aria-label="Editing mode">${MODES.map(m=>`<button class="btn ${ch.mode===m[0]?'on':''}" aria-pressed="${ch.mode===m[0]}" onclick="setMode('${m[0]}')">${m[1]}</button>`).join('')}
+   <button class="btn" ${lk?'disabled':''} onclick="regen()">Regenerate all</button></div>
+  <p class="note">${MODES.find(m=>m[0]===ch.mode)[2]}</p></div>`+
+ ATTR_GROUPS.map(g=>{let sub='';return `<section class="panel"><h3>${esc(g.t)}</h3><p class="lead">${esc(g.d)}</p>
+  <div class="grid" style="margin-top:8px">${g.items.map(a=>{
+   const h=a.sub&&a.sub!==sub?(sub=a.sub,`<h4 style="grid-column:1/-1;margin:14px 0 0">${esc(a.sub)}</h4>`):'';
+   return h+atRow(a,R)}).join('')}</div></section>`}).join('')+
+ `<div class="foot"><button class="btn" onclick="go(2)">Back</button><span></span></div>`}
+function setMode(m){ch.mode=m;genAttrs(ch);save();renderMain()}
+function regen(){ch.seed=Math.floor(Math.random()*4294967296);ch.manual={};genAttrs(ch,true);save();renderMain()}
+function setAttr(k,el){
+ if(ch.mode==='locked')return;
+ let v=+el.value;
+ if(ch.mode==='range'){const r=calc(ch)[k];v=clamp(v,r.lo,r.hi);el.value=v}
+ ch.attrs[k]=v;ch.manual[k]=true;
+ el.style.setProperty('--v',v/100);$('#ao-'+k).textContent=v;$('#rs-'+k).hidden=false;save()}
+function resetAttr(k){delete ch.manual[k];ch.attrs[k]=calc(ch)[k].base;save();renderMain()}
+
+/* ---------- Boot ---------- */
+try{
+ const raw=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(raw&&Array.isArray(raw.chars))raw.chars.forEach(o=>{try{lib.chars.push(normalise(o))}catch(e){}});
+ if(raw&&lib.chars.some(c=>c.id===raw.active))lib.active=raw.active;
+}catch(e){}
+if(!lib.chars.length){const c=blank();genAttrs(c);lib.chars.push(c)}
+if(!lib.active)lib.active=lib.chars[lib.chars.length-1].id;
+ch=lib.chars.find(c=>c.id===lib.active);
+render();
+</script>
+</body>
+</html>
